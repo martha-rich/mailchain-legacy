@@ -24,8 +24,8 @@ import (
 // Store private keys but does not return them, instead return decrypter or signer.
 type Store interface {
 	GetSigner(address []byte, chain string, deriveKeyOptions multi.OptionsBuilders) (mailbox.Signer, error)
-	GetDecrypter(address []byte, decrypterType string, deriveKeyOptions multi.OptionsBuilders) (cipher.Decrypter, error)
+	GetDecrypter(address []byte, decrypterType byte, deriveKeyOptions multi.OptionsBuilders) (cipher.Decrypter, error)
 	Store(private keys.PrivateKey, curveType string, deriveKeyOptions multi.OptionsBuilders) (address []byte, err error)
 	HasAddress(address []byte) bool
-	GetAddresses() ([]byte, error)
+	GetAddresses() ([][]byte, error)
 }
