@@ -17,22 +17,8 @@ package read
 import (
 	"net/http"
 
-	"github.com/gorilla/mux"
-	"github.com/mailchain/mailchain/internal/pkg/http/rest/errs"
-	"github.com/mailchain/mailchain/internal/pkg/mail"
 	"github.com/mailchain/mailchain/internal/pkg/stores"
-	"github.com/pkg/errors"
 )
-
-// DeleteRequest open api documentation
-// swagger:parameters DeleteRead
-type DeleteRequest struct {
-	// Unique id of the message
-	//
-	// in: path
-	// required: true
-	MessageID string `json:"message_id"`
-}
 
 // Delete returns a handler
 func Delete(store stores.Inbox) func(w http.ResponseWriter, r *http.Request) {
@@ -44,19 +30,17 @@ func Delete(store stores.Inbox) func(w http.ResponseWriter, r *http.Request) {
 	//   200: StatusOK
 	//   404: NotFoundError
 	//   422: ValidationError
-	errHandler := errs.JSONHandler
 	return func(w http.ResponseWriter, r *http.Request) {
-		messageID, err := mail.FromHexString(mux.Vars(r)["message_id"])
-		if err != nil {
-			errHandler(w, http.StatusNotAcceptable, errors.WithMessage(err, "invalid `message_id`"))
-			return
-		}
-
-		if err := store.DeleteMessageRead(messageID); err != nil {
-			errHandler(w, http.StatusUnprocessableEntity, errors.WithStack(err))
-			return
-		}
-
-		w.WriteHeader(http.StatusOK)
+		doRead(store.DeleteMessageRead, w, r)
 	}
+}
+
+// DeleteRequest open api documentation
+// swagger:parameters DeleteRead
+type DeleteRequest struct {
+	// Unique id of the message
+	//
+	// in: path
+	// required: true
+	MessageID string `json:"message_id"`
 }
