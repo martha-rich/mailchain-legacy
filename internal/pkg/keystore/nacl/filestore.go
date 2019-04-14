@@ -14,6 +14,12 @@
 
 package nacl
 
+import (
+	"encoding/hex"
+	"fmt"
+	"path/filepath"
+)
+
 // NewFileStore create a new filestore with the path specified
 func NewFileStore(path string) FileStore {
 	return FileStore{path: path}
@@ -22,4 +28,8 @@ func NewFileStore(path string) FileStore {
 // FileStore object
 type FileStore struct {
 	path string
+}
+
+func (fs FileStore) filename(address []byte) string {
+	return filepath.Join(fs.path, fmt.Sprintf("%s.json", hex.EncodeToString(address)))
 }
