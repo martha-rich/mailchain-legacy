@@ -14,8 +14,14 @@
 
 package main
 
-import "github.com/mailchain/mailchain/cmd/mailchain/commands"
+import (
+	"log"
+
+	"github.com/mailchain/mailchain/cmd/mailchain/commands"
+)
 
 func main() {
-	commands.Execute()
+	if err := commands.Execute(); err != nil {
+		log.Fatalln(err)
+	}
 }
