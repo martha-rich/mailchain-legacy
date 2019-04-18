@@ -58,6 +58,7 @@ func cfgStorage() *cobra.Command {
 		},
 	}
 	cmd.AddCommand(cfgKeystore())
+	cmd.AddCommand(cfgStorageSent())
 
 	return cmd
 }
