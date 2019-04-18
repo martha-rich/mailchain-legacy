@@ -14,6 +14,10 @@
 
 package encoding
 
+func EthereumNetworks() []string {
+	return []string{Mainnet, Kovan, Rinkeby, Ropsten}
+}
+
 const Mainnet = "mainnet"
 
 // Ethereum
