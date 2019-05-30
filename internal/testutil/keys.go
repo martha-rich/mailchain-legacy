@@ -17,14 +17,14 @@ package testutil
 import (
 	"log"
 
-	"github.com/mailchain/mailchain/internal/crypto/keys"
-	"github.com/mailchain/mailchain/internal/crypto/keys/secp256k1"
+	"github.com/mailchain/mailchain/crypto"
+	"github.com/mailchain/mailchain/crypto/secp256k1"
 )
 
-var SofiaPrivateKey keys.PrivateKey
-var SofiaPublicKey keys.PublicKey
-var CharlottePrivateKey keys.PrivateKey
-var CharlottePublicKey keys.PublicKey
+var SofiaPrivateKey crypto.PrivateKey
+var SofiaPublicKey crypto.PublicKey
+var CharlottePrivateKey crypto.PrivateKey
+var CharlottePublicKey crypto.PublicKey
 
 func init() {
 	var err error
