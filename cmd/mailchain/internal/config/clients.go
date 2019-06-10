@@ -18,39 +18,54 @@ import (
 	"fmt"
 
 	"github.com/mailchain/mailchain/cmd/mailchain/internal/config/names"
-	"github.com/mailchain/mailchain/cmd/mailchain/internal/prompts"
 	"github.com/mailchain/mailchain/internal/clients/etherscan"
 	"github.com/mailchain/mailchain/internal/clients/ethrpc"
 	"github.com/pkg/errors"
 	"github.com/spf13/viper" // nolint: depguard
 )
 
-func getEtherRPC2Client(vpr *viper.Viper, network string) (*ethrpc.EthRPC2, error) {
-	address := vpr.GetString(fmt.Sprintf("clients.ethereum-rpc2.%s.address", network))
+//go:generate mockgen -source=clients.go -package=configtest -destination=./configtest/clients_mock.go
+type ClientsSetter interface {
+	SetClient(client, network string) error
+}
+
+type ClientsGetter interface {
+	GetEtherRPC2Client(network string) (*ethrpc.EthRPC2, error)
+	GetEtherscanClient() (*etherscan.APIClient, error)
+	GetEtherscanNoAuthClient() (*etherscan.APIClient, error)
+}
+
+type Clients struct {
+	viper         *viper.Viper
+	requiredInput func(label string) (string, error)
+}
+
+func (c Clients) GetEtherRPC2Client(network string) (*ethrpc.EthRPC2, error) {
+	address := c.viper.GetString(fmt.Sprintf("clients.ethereum-rpc2.%s.address", network))
 	if address == "" {
 		return nil, errors.Errorf("`clients.ethereum-rpc2.%s.address` must not be empty", network)
 	}
 	return ethrpc.New(address)
 }
 
-func getEtherscanClient(vpr *viper.Viper) (*etherscan.APIClient, error) {
-	apiKey := vpr.GetString("clients.etherscan.api-key")
+func (c Clients) GetEtherscanClient() (*etherscan.APIClient, error) {
+	apiKey := c.viper.GetString("clients.etherscan.api-key")
 	if apiKey == "" {
 		return nil, errors.Errorf("`clients.etherscan.api-key` must not be empty")
 	}
 	return etherscan.NewAPIClient(apiKey)
 }
 
-func getEtherscanNoAuthClient() (*etherscan.APIClient, error) {
+func (c Clients) GetEtherscanNoAuthClient() (*etherscan.APIClient, error) {
 	return etherscan.NewAPIClient("")
 }
 
-func setClient(vpr *viper.Viper, client, network string) error {
+func (c Clients) SetClient(client, network string) error {
 	switch client {
 	case names.EthereumRPC2:
-		return setEthRPC(vpr, prompts.RequiredInput, network)
+		return c.setEthRPC(network)
 	case names.Etherscan:
-		return setEtherscan(vpr, prompts.RequiredInput)
+		return c.setEtherscan()
 	case names.EtherscanNoAuth:
 		return nil
 	default:
@@ -58,31 +73,31 @@ func setClient(vpr *viper.Viper, client, network string) error {
 	}
 }
 
-func setEthRPC(vpr *viper.Viper, requiredInput func(label string) (string, error), network string) error {
+func (c Clients) setEthRPC(network string) error {
 	client := names.EthereumRPC2
-	if vpr.GetString(fmt.Sprintf("clients.%s.%s.address", client, network)) != "" {
+	if c.viper.GetString(fmt.Sprintf("clients.%s.%s.address", client, network)) != "" {
 		fmt.Printf("%s already configured\n", client)
 		return nil
 	}
-	address, err := requiredInput("Address")
+	address, err := c.requiredInput("Address")
 	if err != nil {
 		return err
 	}
-	vpr.Set(fmt.Sprintf("clients.%s.%s.address", client, network), address)
+	c.viper.Set(fmt.Sprintf("clients.%s.%s.address", client, network), address)
 	return nil
 }
 
-func setEtherscan(vpr *viper.Viper, requiredInput func(label string) (string, error)) error {
+func (c Clients) setEtherscan() error {
 	client := names.Etherscan
-	if vpr.GetString(fmt.Sprintf("clients.%s.api-key", client)) != "" {
+	if c.viper.GetString(fmt.Sprintf("clients.%s.api-key", client)) != "" {
 		fmt.Printf("%s already configured\n", client)
 		return nil
 	}
-	apiKey, err := requiredInput("Api Key")
+	apiKey, err := c.requiredInput("Api Key")
 	if err != nil {
 		return err
 	}
-	vpr.Set(fmt.Sprintf("clients.%s.api-key", client), apiKey)
+	c.viper.Set(fmt.Sprintf("clients.%s.api-key", client), apiKey)
 	fmt.Printf("%s configured\n", client)
 
 	return nil
