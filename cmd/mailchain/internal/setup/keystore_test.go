@@ -29,7 +29,7 @@ import (
 
 func TestKeystore_selectKeystore(t *testing.T) {
 	type fields struct {
-		keystoreSetter     config.KeystoreSetter
+		setter             config.KeystoreSetter
 		viper              *viper.Viper
 		selectItemSkipable func(label string, items []string, skipable bool) (selected string, skipped bool, err error)
 	}
@@ -111,7 +111,7 @@ func TestKeystore_selectKeystore(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			k := Keystore{
-				keystoreSetter:     tt.fields.keystoreSetter,
+				setter:             tt.fields.setter,
 				viper:              tt.fields.viper,
 				selectItemSkipable: tt.fields.selectItemSkipable,
 			}
@@ -131,7 +131,7 @@ func TestKeystore_Select(t *testing.T) {
 	mockCtrl := gomock.NewController(t)
 	defer mockCtrl.Finish()
 	type fields struct {
-		keystoreSetter     config.KeystoreSetter
+		setter             config.KeystoreSetter
 		viper              *viper.Viper
 		selectItemSkipable func(label string, items []string, skipable bool) (selected string, skipped bool, err error)
 	}
@@ -224,7 +224,7 @@ func TestKeystore_Select(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			k := Keystore{
-				keystoreSetter:     tt.fields.keystoreSetter,
+				setter:             tt.fields.setter,
 				viper:              tt.fields.viper,
 				selectItemSkipable: tt.fields.selectItemSkipable,
 			}
