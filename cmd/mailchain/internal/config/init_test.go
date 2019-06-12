@@ -14,10 +14,15 @@
 
 package config
 
-import "testing" 
+import (
+	"testing"
+
+	"github.com/spf13/viper"
+)
 
 func TestInit(t *testing.T) {
 	type args struct {
+		viper    *viper.Viper
 		cfgFile  string
 		logLevel string
 	}
@@ -28,28 +33,28 @@ func TestInit(t *testing.T) {
 	}{
 		{
 			"success",
-			args{"./testdata/.empty.yaml", "DEBUG"},
+			args{viper.New(), "./testdata/.empty.yaml", "DEBUG"},
 			false,
 		},
 		{
 			"err-invalid-file",
-			args{"./testdata/.invalid.yaml", "DEBUG"},
+			args{viper.New(), "./testdata/.invalid.yaml", "DEBUG"},
 			true,
 		},
 		{
 			"err-no-file",
-			args{"./testdata/.no-file.yaml", "DEBUG"},
+			args{viper.New(), "./testdata/.no-file.yaml", "DEBUG"},
 			true,
 		},
 		{
 			"invalid-level",
-			args{"./testdata/.empty.yaml", "INVALID"},
+			args{viper.New(), "./testdata/.empty.yaml", "INVALID"},
 			false,
 		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if err := Init(tt.args.cfgFile, tt.args.logLevel); (err != nil) != tt.wantErr {
+			if err := Init(tt.args.viper, tt.args.cfgFile, tt.args.logLevel); (err != nil) != tt.wantErr {
 				t.Errorf("Init() error = %v, wantErr %v", err, tt.wantErr)
 			}
 		})
