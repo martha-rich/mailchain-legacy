@@ -36,6 +36,7 @@ func Test_configStorageSent(t *testing.T) {
 		name        string
 		args        args
 		cmdArgs     []string
+		cmdFlags    map[string]string
 		wantOutput  string
 		wantExecErr bool
 	}{
@@ -49,6 +50,7 @@ func Test_configStorageSent(t *testing.T) {
 				}(),
 			},
 			[]string{"mailchain"},
+			nil,
 			"Sent store \"mailchain\" configured\n",
 			false,
 		},
@@ -62,6 +64,7 @@ func Test_configStorageSent(t *testing.T) {
 				}(),
 			},
 			[]string{"mailchain"},
+			nil,
 			"Error: selector failed",
 			true,
 		},
@@ -72,7 +75,7 @@ func Test_configStorageSent(t *testing.T) {
 			if !assert.NotNil(got) {
 				t.Error("cfgStorageSent() is nil")
 			}
-			_, out, err := commandstest.ExecuteCommandC(got, tt.cmdArgs)
+			_, out, err := commandstest.ExecuteCommandC(got, tt.cmdArgs, tt.cmdFlags)
 			if (err != nil) != tt.wantExecErr {
 				t.Errorf("cfgStorageSent().execute() error = %v, wantExecErr %v", err, tt.wantExecErr)
 				return
@@ -80,10 +83,6 @@ func Test_configStorageSent(t *testing.T) {
 			if !commandstest.AssertCommandOutput(t, got, err, out, tt.wantOutput) {
 				t.Errorf("cfgStorageSent().Execute().out != %v", tt.wantOutput)
 			}
-			// //  && !assert.Equal(tt.wantOutput+"\n"+got.UsageString()+"\n", out)
-			// if assert.Contains(out, tt.wantOutput) {
-			// 	t.Errorf("cfgStorageSent().Execute().out = %v, want %v", out, tt.wantOutput)
-			// }
 		})
 	}
 }
