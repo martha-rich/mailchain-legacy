@@ -38,7 +38,7 @@ func mailchainAddressNameServices(s values.Store) *MailchainAddressNameServices 
 		EnabledProtocolNetworks: values.NewDefaultStringSlice(
 			enabledNetworks,
 			s,
-			"senders.ethereum-relay.enabled-networks",
+			"name-service-address.mailchain.enabled-networks",
 		),
 	}
 }
