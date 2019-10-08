@@ -30,7 +30,7 @@ func serveCmd() (*cobra.Command, error) {
 		Short: "Serve the mailchain application",
 		// PersistentPreRunE: preRun,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			config := settings.New(viper.GetViper())
+			config := settings.FromStore(viper.GetViper())
 			router, err := http.CreateRouter(config, cmd)
 			if err != nil {
 				return err
