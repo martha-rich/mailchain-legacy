@@ -13,14 +13,11 @@ import (
 type BlockscoutReceiver struct {
 	kind                    string
 	EnabledProtocolNetworks values.StringSlice
-	APIKey                  values.String
 }
 
 func blockscoutReceiverNoAuth(s values.Store) *BlockscoutReceiver {
-	return blockscoutReceiverAny(s, defaults.ClientBlockscoutNoAuth)
-}
+	kind := defaults.ClientBlockscoutNoAuth
 
-func blockscoutReceiverAny(s values.Store, kind string) *BlockscoutReceiver {
 	return &BlockscoutReceiver{
 		kind: kind,
 		EnabledProtocolNetworks: values.NewDefaultStringSlice(
@@ -28,7 +25,6 @@ func blockscoutReceiverAny(s values.Store, kind string) *BlockscoutReceiver {
 			s,
 			"receivers."+kind+".enabled-networks",
 		),
-		APIKey: values.NewDefaultString("", s, "receivers."+kind+".api-key"),
 	}
 }
 
@@ -44,7 +40,7 @@ func (r BlockscoutReceiver) Supports() map[string]bool {
 
 // Produce `mailbox.Receiver` based on configuration settings.
 func (r BlockscoutReceiver) Produce() (mailbox.Receiver, error) {
-	return blockscout.NewAPIClient(r.APIKey.Get())
+	return blockscout.NewAPIClient()
 }
 
 // Output configuration as an `output.Element` for use in exporting configuration.
@@ -53,7 +49,6 @@ func (r BlockscoutReceiver) Output() output.Element {
 		FullName: r.kind,
 		Attributes: []output.Attribute{
 			r.EnabledProtocolNetworks.Attribute(),
-			r.APIKey.Attribute(),
 		},
 	}
 }
