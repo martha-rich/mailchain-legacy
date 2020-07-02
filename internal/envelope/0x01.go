@@ -21,6 +21,7 @@ import (
 	"strings"
 
 	"github.com/mailchain/mailchain/crypto/cipher"
+	"github.com/mailchain/mailchain/internal/mli"
 	"github.com/pkg/errors"
 )
 
@@ -30,16 +31,20 @@ func NewZeroX01(encrypter cipher.Encrypter, opts *CreateOpts) (*ZeroX01, error) 
 	if opts.Location == 0 {
 		return nil, errors.Errorf("location must be set")
 	}
+
 	if len(opts.DecryptedHash) == 0 {
 		return nil, errors.Errorf("decryptedHash must not be empty")
 	}
+
 	if opts.Resource == "" {
 		return nil, errors.Errorf("resource must not be empty")
 	}
+
 	resource, err := hex.DecodeString(opts.Resource)
 	if err != nil {
 		return nil, errors.Errorf("resource could not be decoded")
 	}
+
 	if !bytes.Equal(resource, opts.DecryptedHash) {
 		return nil, errors.Errorf("resource %q and decrypted hash %q must match",
 			hex.EncodeToString(resource), hex.EncodeToString(opts.DecryptedHash))
@@ -56,6 +61,7 @@ func NewZeroX01(encrypter cipher.Encrypter, opts *CreateOpts) (*ZeroX01, error) 
 		UIBEncryptedLocationHash: enc,
 		EncryptedHash:            opts.EncryptedHash,
 	}
+
 	return env, nil
 }
 
@@ -63,8 +69,8 @@ func NewZeroX01(encrypter cipher.Encrypter, opts *CreateOpts) (*ZeroX01, error) 
 // URL is contained in the UIBEncryptedLocationHash which must first be decrypted.
 // The decrypted data is converted to `UInt64Bytes`. The extracted identified is used to look up the Message Location Indicator (MLI).
 // MLI address and hash are combined to make an addressable URL.
-func (d *ZeroX01) URL(decrypter cipher.Decrypter) (*url.URL, error) {
-	decrypted, err := decrypter.Decrypt(d.UIBEncryptedLocationHash)
+func (x *ZeroX01) URL(decrypter cipher.Decrypter) (*url.URL, error) {
+	decrypted, err := decrypter.Decrypt(x.UIBEncryptedLocationHash)
 	if err != nil {
 		return nil, errors.WithStack(err)
 	}
@@ -76,10 +82,11 @@ func (d *ZeroX01) URL(decrypter cipher.Decrypter) (*url.URL, error) {
 		return nil, errors.WithStack(err)
 	}
 
-	loc, ok := MLIToAddress()[code]
+	loc, ok := mli.ToAddress()[code]
 	if !ok {
 		return nil, errors.Errorf("unknown location code %q", code)
 	}
+
 	return url.Parse(strings.Join(
 		[]string{
 			loc,
@@ -91,8 +98,8 @@ func (d *ZeroX01) URL(decrypter cipher.Decrypter) (*url.URL, error) {
 // ContentsHash returns a hash of the decrypted content.
 // This can be used to verify the contents of the message have not been tampered with.
 // UIBEncryptedLocationHash is decrypted to get a location hash. This is a UInt64Bytes and the data portion is the value for ContentsHash.
-func (d *ZeroX01) ContentsHash(decrypter cipher.Decrypter) ([]byte, error) {
-	decrypted, err := decrypter.Decrypt(d.UIBEncryptedLocationHash)
+func (x *ZeroX01) ContentsHash(decrypter cipher.Decrypter) ([]byte, error) {
+	decrypted, err := decrypter.Decrypt(x.UIBEncryptedLocationHash)
 	if err != nil {
 		return nil, errors.WithStack(err)
 	}
@@ -103,13 +110,13 @@ func (d *ZeroX01) ContentsHash(decrypter cipher.Decrypter) ([]byte, error) {
 
 // IntegrityHash returns a hash of the encrypted content. This can be used to validate the integrity of the contents before decrypting.
 // Returns the value stored in EncryptedHash.
-func (d *ZeroX01) IntegrityHash(decrypter cipher.Decrypter) ([]byte, error) {
-	return d.EncryptedHash, nil
+func (x *ZeroX01) IntegrityHash(decrypter cipher.Decrypter) ([]byte, error) {
+	return x.EncryptedHash, nil
 }
 
 // Valid checks the envelopes contents for no integrity issues which would prevent the envelope from being read.
-func (d *ZeroX01) Valid() error {
-	if len(d.UIBEncryptedLocationHash) == 0 {
+func (x *ZeroX01) Valid() error {
+	if len(x.UIBEncryptedLocationHash) == 0 {
 		return errors.Errorf("`EncryptedLocationHash` must not be empty")
 	}
 

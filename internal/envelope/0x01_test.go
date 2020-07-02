@@ -25,6 +25,7 @@ import (
 	"github.com/mailchain/mailchain/crypto/cipher/ciphertest"
 	"github.com/mailchain/mailchain/crypto/secp256k1/secp256k1test"
 	"github.com/mailchain/mailchain/encoding/encodingtest"
+	"github.com/mailchain/mailchain/internal/mli"
 	"github.com/pkg/errors"
 	"github.com/stretchr/testify/assert"
 )
@@ -322,7 +323,7 @@ func TestNewZeroX01(t *testing.T) {
 				}(),
 				secp256k1test.CharlottePublicKey,
 				&CreateOpts{
-					Location:      MLIMailchain,
+					Location:      mli.Mailchain,
 					DecryptedHash: encodingtest.MustDecodeHex("2c8432ca28ce929b86a47f2d40413d161f591f8985229060491573d83f82f292f4dc68f918446332837aa57cd5145235cc40702d962cbb53ac27fb2246fb6cba"),
 					Resource:      "2c8432ca28ce929b86a47f2d40413d161f591f8985229060491573d83f82f292f4dc68f918446332837aa57cd5145235cc40702d962cbb53ac27fb2246fb6cba",
 				},
@@ -344,7 +345,7 @@ func TestNewZeroX01(t *testing.T) {
 				secp256k1test.CharlottePublicKey,
 				&CreateOpts{
 					EncryptedHash: encodingtest.MustDecodeHex("220455078214"),
-					Location:      MLIMailchain,
+					Location:      mli.Mailchain,
 					DecryptedHash: encodingtest.MustDecodeHex("2c8432ca28ce929b86a47f2d40413d161f591f8985229060491573d83f82f292f4dc68f918446332837aa57cd5145235cc40702d962cbb53ac27fb2246fb6cba"),
 					Resource:      "2c8432ca28ce929b86a47f2d40413d161f591f8985229060491573d83f82f292f4dc68f918446332837aa57cd5145235cc40702d962cbb53ac27fb2246fb6cba",
 				},
@@ -365,7 +366,7 @@ func TestNewZeroX01(t *testing.T) {
 				}(),
 				secp256k1test.CharlottePublicKey,
 				&CreateOpts{
-					Location:      MLIMailchain,
+					Location:      mli.Mailchain,
 					Resource:      "2c8432ca28ce929b86a47f2d40413d161f591f8985229060491573d83f82f292f4dc68f918446332837aa57cd5145235cc40702d962cbb53ac27fb2246fb6cba",
 					DecryptedHash: encodingtest.MustDecodeHex("2c8432ca28ce929b86a47f2d40413d161f591f8985229060491573d83f82f292f4dc68f918446332837aa57cd5145235cc40702d962cbb53ac27fb2246fb6cba"),
 				},
@@ -382,7 +383,7 @@ func TestNewZeroX01(t *testing.T) {
 				}(),
 				secp256k1test.CharlottePublicKey,
 				&CreateOpts{
-					Location: MLIMailchain,
+					Location: mli.Mailchain,
 				},
 			},
 			nil,
@@ -410,7 +411,7 @@ func TestNewZeroX01(t *testing.T) {
 				}(),
 				secp256k1test.CharlottePublicKey,
 				&CreateOpts{
-					Location:      MLIMailchain,
+					Location:      mli.Mailchain,
 					DecryptedHash: encodingtest.MustDecodeHex("2c8432ca28ce929b86a47f2d40413d161f591f8985229060491573d83f82f292f4dc68f918446332837aa57cd5145235cc40702d962cbb53ac27fb2246fb6cba"),
 				},
 			},
@@ -426,7 +427,7 @@ func TestNewZeroX01(t *testing.T) {
 				}(),
 				secp256k1test.CharlottePublicKey,
 				&CreateOpts{
-					Location:      MLIMailchain,
+					Location:      mli.Mailchain,
 					Resource:      "invalid",
 					DecryptedHash: encodingtest.MustDecodeHex("2c8432ca28ce929b86a47f2d40413d161f591f8985229060491573d83f82f292f4dc68f918446332837aa57cd5145235cc40702d962cbb53ac27fb2246fb6cba"),
 				},
@@ -443,7 +444,7 @@ func TestNewZeroX01(t *testing.T) {
 				}(),
 				secp256k1test.CharlottePublicKey,
 				&CreateOpts{
-					Location:      MLIMailchain,
+					Location:      mli.Mailchain,
 					Resource:      "2c8432ca",
 					DecryptedHash: encodingtest.MustDecodeHex("2c8432ca28ce929b86a47f2d40413d161f591f8985229060491573d83f82f292f4dc68f918446332837aa57cd5145235cc40702d962cbb53ac27fb2246fb6cba"),
 				},
