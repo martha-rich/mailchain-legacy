@@ -2,7 +2,6 @@ package commands
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/ethereum/go-ethereum/params"
 	"github.com/jmoiron/sqlx"
@@ -57,13 +56,9 @@ func ethereumCmd() *cobra.Command {
 				return err
 			}
 
-			for {
-				err := seqProcessor.NextBlock(context.Background())
+			doSequential(cmd, seqProcessor)
 
-				if err != nil {
-					fmt.Fprintf(cmd.ErrOrStderr(), "%+v", err)
-				}
-			}
+			return nil
 		},
 	}
 
